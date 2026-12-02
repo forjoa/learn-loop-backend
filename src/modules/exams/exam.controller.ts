@@ -10,7 +10,8 @@ export const handleGenerateExam = async (req: Request, res: Response) => {
         await assertTopicOwner(validateData.topicId, req.user.userId)
 
         // call service to build the exam from the topic's posts and files
-        const exam = await generateExam(validateData)
+        // ?fresh=1 skips the cache to get a different exam (rate limited per topic)
+        const exam = await generateExam(validateData, { fresh: req.query.fresh === '1' })
 
         return res.status(200).json(exam)
     } catch (error) {
