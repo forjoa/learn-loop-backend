@@ -70,176 +70,37 @@ Asegúrate de tener instalado:
 
 ## Endpoints disponibles
 
-### Autenticación
+API REST. Salvo `/auth` y `/public`, todas las rutas exigen `Authorization: Bearer <token>`.
 
-#### Registrar usuario
-- **Ruta:** `POST /auth/register`
-- **Body:**
-  ```json
-  {
-    "name": "string",
-    "email": "string",
-    "password": "string",
-    "role": "TEACHER" | "STUDENT" (opcional, por defecto "STUDENT")
-  }
-  ```
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| POST | `/auth/register` | Registrar usuario |
+| POST | `/auth/login` | Iniciar sesión (devuelve el JWT) |
+| GET | `/auth/me/:token` | Validar token y obtener el usuario |
+| GET | `/public/topics/:id` | Vista previa pública de un tema (enlaces de invitación) |
+| PUT | `/users/:id` | Editar usuario |
+| DELETE | `/users/:id` | Eliminar la cuenta |
+| GET | `/users/:userId/topics` | Temas de un usuario |
+| GET | `/users/:userId/chats` | Chats de un usuario |
+| GET | `/users/:userId/notifications` | Notificaciones de un usuario |
+| POST | `/topics` | Crear tema |
+| GET | `/topics` | Listar temas |
+| GET | `/topics/:id` | Detalle de un tema |
+| PUT | `/topics/:id` | Editar tema |
+| DELETE | `/topics/:id` | Eliminar tema |
+| GET | `/topics/:topicId/enrollments` | Solicitudes de inscripción pendientes |
+| POST | `/topics/:topicId/exam` | Generar un examen con IA (Gemini) a partir de los posts y adjuntos. Solo el propietario. Cacheado mientras el material no cambie; `?fresh=1` fuerza uno nuevo (máx. 1 por minuto y tema) |
+| POST | `/enrollments` | Solicitar inscripción |
+| GET | `/enrollments` | Estado de una inscripción |
+| PATCH | `/enrollments/:id` | Aceptar o rechazar inscripción |
+| DELETE | `/notifications/:id` | Eliminar notificación |
+| GET | `/chats/:id` | Detalle de un chat |
+| GET | `/chats/:chatId/messages` | Mensajes de un chat |
+| POST | `/chats/:chatId/messages` | Enviar mensaje (también se emite por Socket.IO) |
+| POST | `/posts` | Crear post |
+| GET | `/posts/:id` | Detalle de un post |
 
-#### Iniciar sesión
-- **Ruta:** `POST /auth/login`
-- **Body:**
-  ```json
-  {
-    "email": "string",
-    "password": "string"
-  }
-  ```
-
-#### Validar token y obtener información del usuario
-- **Ruta:** `GET /auth/me/:token`
-- **Parámetros:**
-  - `token`: JWT token del usuario
-- **Respuesta exitosa:**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "exists": true,
-      "user": {
-        "id": "number",
-        "email": "string",
-        "name": "string",
-        "photo": "string",
-        "role": "TEACHER" | "STUDENT"
-      }
-    }
-  }
-  ```
-- **Respuesta de error:**
-  ```json
-  {
-    "success": false,
-    "message": "Invalid or expired token"
-  }
-  ```
-
-### Usuarios
-
-#### Editar usuario
-- **Ruta:** `POST /users/edit`
-- **Body:**
-  ```json
-  {
-    "id": "number",
-    "name": "string",
-    "email": "string",
-    "role": "TEACHER" | "STUDENT"
-  }
-  ```
-
-### Tópicos
-
-#### Crear tópico
-- **Ruta:** `POST /topics`
-- **Body:**
-  ```json
-  {
-    "title": "string",
-    "description": "string",
-    "ownerId": "number"
-  }
-  ```
-
-#### Obtener todos los tópicos por usuario
-- **Ruta:** `GET /topics?userId=number`
-- **Parámetros de consulta:**
-  - `userId`: ID del usuario
-- **Descripción:** Devuelve todos los tópicos donde el usuario es propietario o está inscrito con estado "APPROVED"
-
-### Inscripciones
-
-#### Crear inscripción
-- **Ruta:** `POST /enrollments/create`
-- **Body:**
-  ```json
-  {
-    "userId": "number",
-    "topicId": "number",
-    "status": "PENDING" | "APPROVED" | "REJECTED" (opcional, por defecto "PENDING")
-  }
-  ```
-
-#### Aceptar inscripción
-- **Ruta:** `POST /enrollments/accept`
-- **Body:**
-  ```json
-  {
-    "id": "number",
-    "status": "APPROVED"
-  }
-  ```
-
-#### Rechazar inscripción
-- **Ruta:** `POST /enrollments/deny`
-- **Body:**
-  ```json
-  {
-    "id": "number",
-    "status": "REJECTED"
-  }
-  ```
-
-### Miembros de chat
-
-#### Crear miembro de chat
-- **Ruta:** `POST /chatMembers/create`
-- **Body:**
-  ```json
-  {
-    "chatId": "number",
-    "userId": "number"
-  }
-  ```
-
-#### Eliminar miembro de chat
-- **Ruta:** `POST /chatMembers/delete`
-- **Body:**
-  ```json
-  {
-    "id": "number"
-  }
-  ```
-
-### Mensajes
-
-#### Enviar mensaje
-- **Ruta:** `POST /messages/send`
-- **Body:**
-  ```json
-  {
-    "content": "string",
-    "senderId": "number",
-    "chatId": "number"
-  }
-  ```
-
-#### Obtener mensajes
-- **Ruta:** `GET /messages/get?chatId=number`
-
-### Notificaciones
-
-#### Obtener notificaciones
-- **Ruta:** `GET /notifications/get?userId=number`
-
-#### Crear notificación
-- **Ruta:** `POST /notifications/create`
-- **Body:**
-  ```json
-  {
-    "userId": "number",
-    "title": "string",
-    "content": "string"
-  }
-  ```
+Los tests de integración (`src/**/*.routes.test.ts`, Vitest + Supertest) son la referencia de los cuerpos de petición y respuesta.
 
 ## Notas adicionales
 
