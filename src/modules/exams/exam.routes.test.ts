@@ -89,8 +89,13 @@ describe('POST /topics/:topicId/exam (protected route)', () => {
     })
 
     describe('caching and rate limiting', () => {
-        const topic = { title: 'Algebra', description: null, posts: [{ title: 'Ecuaciones', content: 'Primer grado', file: [] }] }
-        const geminiCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).includes('generativelanguage')).length
+        const topic = {
+            title: 'Algebra',
+            description: null,
+            posts: [{ title: 'Ecuaciones', content: 'Primer grado', file: [] }],
+        }
+        const geminiCalls = () =>
+            fetchMock.mock.calls.filter(([url]) => String(url).includes('generativelanguage')).length
         const post = (query = '') =>
             request(httpServer).post(`/topics/topic-1/exam${query}`).set('Authorization', authHeader)
 
